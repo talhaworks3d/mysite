@@ -1,17 +1,17 @@
 # TALHA // 3D Hardware Visualization & Web Configurators
 
-Minimal, technical, Nothing-inspired portfolio website built with **Next.js 14+ (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **next-themes**. Includes real-time **PlayCanvas WebGL 3D Car Configurator** embeds, dynamic dark/light mode, and hard-surface render galleries.
+Minimal, technical, Nothing-inspired portfolio website built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **next-themes**. Includes real-time **PlayCanvas WebGL 3D Car Configurator** embeds, dynamic dark/light mode, and hard-surface render galleries.
 
 ---
 
 ## ⚡ Tech Stack
 
-- **Framework:** Next.js 14+ (App Router, TypeScript)
+- **Framework:** Next.js 16 (App Router, TypeScript)
 - **Styling:** Tailwind CSS (v4) with CSS custom property design system
 - **Animation:** Framer Motion (functional scroll-reveals)
 - **Theme:** `next-themes` (zero layout shift dark/light mode switcher)
 - **3D Engine:** PlayCanvas WebGL Configurator Embeds
-- **Typography:** `Space Mono` (technical headings/meta) & `Inter` (body)
+- **Typography:** `Space Mono` (mono/body) & `Old Standard TT` (display/serif)
 - **Icons:** Lucide React
 
 ---
