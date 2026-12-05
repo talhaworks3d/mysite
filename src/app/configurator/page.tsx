@@ -29,7 +29,7 @@ export default function ConfiguratorPage() {
                   PLAYCANVAS WEBGL 2.0 ENGINE
                 </span>
               </div>
-              <h1 className="text-7xl font-sans font-bold tracking-tight text-foreground">
+              <h1 className="text-[4rem] font-sans font-bold tracking-tight text-foreground">
                 918 SPYDER 3D STUDIO
               </h1>
             </div>

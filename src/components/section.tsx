@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   bordered?: boolean;
+  bleed?: boolean;
   containerClassName?: string;
 }
 
@@ -11,6 +12,7 @@ export function Section({
   className,
   containerClassName,
   bordered = false,
+  bleed = false,
   ...props
 }: SectionProps) {
   return (
@@ -22,7 +24,7 @@ export function Section({
       )}
       {...props}
     >
-      <div className={cn("max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8", containerClassName)}>
+      <div className={cn("page-container", !bleed && "page-gutter", containerClassName)}>
         {children}
       </div>
     </section>

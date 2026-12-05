@@ -27,11 +27,11 @@ export function Button({
     size === "md" && "px-5 py-2.5 text-sm font-mono",
     size === "lg" && "px-7 py-3 text-sm font-mono",
     variant === "primary" &&
-      "bg-foreground text-background border border-foreground hover:bg-transparent hover:text-foreground",
+      "bg-foreground text-background border border-foreground hover:bg-background hover:text-foreground",
     variant === "secondary" &&
       "bg-accent text-accent-foreground border border-accent hover:bg-accent/90",
     variant === "outline" &&
-      "border border-border text-foreground bg-transparent hover:border-foreground hover:bg-card",
+      "border border-border text-foreground bg-background hover:border-foreground hover:bg-muted",
     variant === "ghost" &&
       "text-muted-foreground hover:text-foreground bg-transparent hover:bg-card",
     className

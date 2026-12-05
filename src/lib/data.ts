@@ -52,7 +52,7 @@ export const SITE_METADATA = {
   positioning: "Precision 3D for hardware, robotics, and product launches.",
   bio: "Converting industrial CAD into web-ready 3D assets, simulation-ready digital twins, and photorealistic product renders.",
   location: "UTC+6 · Remote",
-  email: "contact@talha.design",
+  email: "talhaworks3d@gmail.com",
   socials: {
     github: "https://github.com",
     linkedin: "https://linkedin.com",
@@ -63,10 +63,8 @@ export const SITE_METADATA = {
 
 export const CAPABILITIES: string[] = [
   "Product Renders",
-  "ZBrush Sculpting",
-  "CAD to Mesh Conversion",
   "Interactive Web Configurators",
-  "PlayCanvas Real-time 3D",
+  "Real-time 3D",
   "Digital Twins & Visualizers",
 ];
 

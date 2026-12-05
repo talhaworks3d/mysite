@@ -5,11 +5,13 @@ import { cn } from "@/lib/utils";
 interface ConfiguratorEmbedProps {
   aspect?: string;
   className?: string;
+  loading?: "lazy" | "eager";
 }
 
 export default function ConfiguratorEmbed({
   aspect = "aspect-video",
   className = "",
+  loading = "lazy",
 }: ConfiguratorEmbedProps) {
   return (
     <div
@@ -24,7 +26,7 @@ export default function ConfiguratorEmbed({
         title="Hyperion GTR Car Configurator"
         className="w-full h-full border-0"
         allow="fullscreen; xr-spatial-tracking"
-        loading="lazy"
+        loading={loading}
       />
     </div>
   );

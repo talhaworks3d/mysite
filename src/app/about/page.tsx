@@ -11,7 +11,7 @@ export default function AboutPage() {
       <FadeIn className="space-y-12">
         <div className="border-b border-border pb-8 space-y-4">
           <Tag variant="accent">THE STUDIO</Tag>
-          <h1 className="text-7xl font-sans font-bold text-foreground tracking-tight">
+          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight">
             About & Process
           </h1>
           <p className="text-xl font-mono text-muted-foreground max-w-xl">
@@ -21,7 +21,7 @@ export default function AboutPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <h2 className="text-7xl font-sans font-bold text-foreground">
+            <h2 className="text-[4rem] font-sans font-bold text-foreground">
               CAD to Web. CAD to Sim.
             </h2>
             <div className="space-y-4 text-xl font-mono text-muted-foreground leading-relaxed">

@@ -40,7 +40,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         <div>
           <Button href="/work" variant="ghost" size="sm">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Case Studies
+            Back to Work
           </Button>
         </div>
 
@@ -66,7 +66,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             )}
           </div>
 
-          <h1 className="text-7xl font-sans font-bold text-foreground tracking-tight leading-tight">
+          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight leading-tight">
             {project.title}
           </h1>
 

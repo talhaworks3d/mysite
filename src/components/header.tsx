@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
@@ -19,17 +19,64 @@ const NAV_ITEMS = [
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const [isTopHovered, setIsTopHovered] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (mobileMenuOpen) {
+        setIsHidden(false);
+        return;
+      }
+
+      const currentY = window.scrollY;
+      if (currentY <= 16) {
+        setIsHidden(false);
+        setIsTopHovered(false);
+      } else if (currentY > lastScrollY.current + 6 && currentY > 64) {
+        setIsHidden(true);
+      } else if (currentY < lastScrollY.current - 6) {
+        setIsHidden(false);
+        setIsTopHovered(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileMenuOpen]);
+
+  const shouldHide = isHidden && !isTopHovered && !mobileMenuOpen;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-md transition-colors">
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <>
+      {shouldHide && (
+        <div
+          className="fixed top-0 left-0 right-0 h-6 z-50"
+          onMouseEnter={() => setIsTopHovered(true)}
+          aria-hidden="true"
+        />
+      )}
+      <header
+        onMouseEnter={() => {
+          if (isHidden) setIsTopHovered(true);
+        }}
+        onMouseLeave={() => setIsTopHovered(false)}
+        className={cn(
+          "sticky top-0 z-50 w-full border-b border-border bg-background transition-all duration-200",
+          shouldHide ? "-translate-y-full" : "translate-y-0"
+        )}
+      >
+      <div className="page-container page-gutter h-16 flex items-center justify-between">
         {/* Brand / Logo + Navigation immediately from the left */}
         <div className="flex items-center space-x-8 lg:space-x-12">
-          <Link href="/" className="group flex items-center space-x-2 text-sm font-mono tracking-wider shrink-0">
-            <div className="w-7 h-7 border border-border group-hover:bg-foreground group-hover:border-foreground flex items-center justify-center bg-card transition-all duration-300">
-              <Box className="w-4 h-4 text-foreground group-hover:text-background transition-colors duration-300" />
-            </div>
-            <span className="font-bold text-muted-foreground group-hover:text-foreground tracking-widest transition-colors duration-300">STUDIO XYZ</span>
+          <Link
+            href="/"
+            className="group flex items-center space-x-2.5 px-3 py-1.5 border border-border bg-card text-foreground hover:bg-foreground hover:text-background hover:border-foreground text-sm font-mono tracking-widest shrink-0 transition-all duration-200"
+          >
+            <Box className="w-4 h-4 shrink-0 transition-colors duration-200" />
+            <span>STUDIO XYZ</span>
           </Link>
 
           {/* Desktop Navigation immediately following brand name */}
@@ -89,5 +136,6 @@ export function Header() {
         </div>
       )}
     </header>
+    </>
   );
 }
