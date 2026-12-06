@@ -34,43 +34,36 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
     PROJECTS[(currentIndex - 1 + PROJECTS.length) % PROJECTS.length];
 
   return (
-    <Section className="py-12 md:py-20">
+    <Section className="pt-14 pb-16 md:pt-20 md:pb-24">
       <FadeIn className="space-y-12">
         {/* Back Link */}
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <Button href="/work" variant="ghost" size="sm">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Work
           </Button>
+          {project.liveUrl && (
+            <Button
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="sm"
+              className="text-accent border-accent/40 hover:border-accent hover:bg-accent/10"
+            >
+              Visit Live Website
+              <ExternalLink className="w-3.5 h-3.5 ml-2" />
+            </Button>
+          )}
         </div>
 
         {/* 1. Header Metadata */}
-        <div className="border-b border-border pb-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <Tag variant="accent">{project.category}</Tag>
-              <Tag variant="outline">{project.year}</Tag>
-            </div>
-            {project.liveUrl && (
-              <Button
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outline"
-                size="sm"
-                className="self-start sm:self-auto text-accent border-accent/40 hover:border-accent hover:bg-accent/10"
-              >
-                Visit Live Website
-                <ExternalLink className="w-3.5 h-3.5 ml-2" />
-              </Button>
-            )}
-          </div>
-
-          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight leading-tight">
+        <div className="space-y-6">
+          <h1 className="text-[4rem] font-sans font-bold tracking-tight text-foreground leading-[1.1]">
             {project.title}
           </h1>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 text-sm font-mono text-muted-foreground border-t border-border/60">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-2 text-sm font-mono text-muted-foreground">
             <div>
               <span className="block text-xs uppercase text-muted-foreground">CLIENT</span>
               <span className="text-foreground font-medium">{project.client}</span>
@@ -190,7 +183,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               </div>
 
               <blockquote className="relative pl-4 border-l-2 border-accent text-sm font-mono text-foreground/90 leading-relaxed italic">
-                "{project.review.comment}"
+                &ldquo;{project.review.comment}&rdquo;
               </blockquote>
 
               {project.review.attributes && project.review.attributes.length > 0 && (

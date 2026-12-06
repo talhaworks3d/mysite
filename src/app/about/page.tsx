@@ -1,27 +1,20 @@
 import React from "react";
 import { Section } from "@/components/section";
 import { FadeIn } from "@/components/fade-in";
-import { Tag } from "@/components/tag";
 import { Button } from "@/components/button";
 import { ArrowRight } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <Section className="py-12 md:py-20">
+    <Section className="pt-14 pb-16 md:pt-20 md:pb-24">
       <FadeIn className="space-y-12">
-        <div className="border-b border-border pb-8 space-y-4">
-          <Tag variant="accent">THE STUDIO</Tag>
-          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight">
-            About & Process
-          </h1>
-          <p className="text-xl font-mono text-muted-foreground max-w-xl">
-            Converting industrial CAD into production-ready 3D assets for web and simulation.
-          </p>
-        </div>
+        <h1 className="text-[4rem] font-sans font-bold tracking-tight text-foreground leading-[1.1]">
+          About & Process
+        </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <h2 className="text-[4rem] font-sans font-bold text-foreground">
+            <h2 className="text-3xl sm:text-4xl font-sans font-bold text-foreground">
               CAD to Web. CAD to Sim.
             </h2>
             <div className="space-y-4 text-xl font-mono text-muted-foreground leading-relaxed">
@@ -42,7 +35,7 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-5 border border-border bg-card p-6 space-y-6">
-            <h3 className="text-sm font-mono font-bold text-foreground uppercase border-b border-border pb-3">
+            <h3 className="text-sm font-mono font-bold text-foreground uppercase">
               TECHNICAL STACK
             </h3>
 

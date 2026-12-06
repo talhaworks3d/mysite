@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useConfigurator } from "./configurator-context";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import {
   Share2,
@@ -43,29 +42,18 @@ export function ConfiguratorSummary() {
     <>
       <div className="w-full bg-card border border-border p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 select-none">
         {/* Left Specification Summary */}
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <span className="px-2 py-0.5 bg-accent/10 border border-accent/30 text-accent text-xs uppercase font-bold tracking-widest">
-              HYBRID SUPERCAR SPECIFICATION
-            </span>
-            <span className="text-sm font-mono text-muted-foreground hidden sm:inline">
-              918 SPYDER WEISSACH / BASE
-            </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-mono text-foreground">
+          <div>
+            <span className="text-muted-foreground">PAINT: </span>
+            <span className="font-bold text-accent">{state.paint.name}</span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-mono text-foreground">
-            <div>
-              <span className="text-muted-foreground">PAINT: </span>
-              <span className="font-bold text-accent">{state.paint.name}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">WHEELS: </span>
-              <span className="font-bold text-foreground">{state.wheels.name}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">TRIM: </span>
-              <span className="font-bold text-foreground">{state.trim.name}</span>
-            </div>
+          <div>
+            <span className="text-muted-foreground">WHEELS: </span>
+            <span className="font-bold text-foreground">{state.wheels.name}</span>
+          </div>
+          <div>
+            <span className="text-muted-foreground">TRIM: </span>
+            <span className="font-bold text-foreground">{state.trim.name}</span>
           </div>
         </div>
 

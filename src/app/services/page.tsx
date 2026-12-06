@@ -1,24 +1,16 @@
 import React from "react";
 import { Section } from "@/components/section";
 import { FadeIn } from "@/components/fade-in";
-import { Tag } from "@/components/tag";
-import { Button } from "@/components/button";
 import { SERVICES } from "@/lib/data";
-import { ArrowRight, CheckCircle2, Cpu, Layers, Sparkles } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 export default function ServicesPage() {
   return (
-    <Section className="py-12 md:py-20">
+    <Section className="pt-14 pb-16 md:pt-20 md:pb-24">
       <FadeIn className="space-y-12">
-        <div className="border-b border-border pb-8 space-y-4">
-          <Tag variant="accent">CAPABILITIES & SCOPE</Tag>
-          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight">
-            Services
-          </h1>
-          <p className="text-xl font-mono text-muted-foreground max-w-xl">
-            Specialized 3D visualization for hardware startups, engineering teams, and product launches.
-          </p>
-        </div>
+        <h1 className="text-[4rem] font-sans font-bold tracking-tight text-foreground leading-[1.1]">
+          Services
+        </h1>
 
         {/* Services List */}
         <div className="grid grid-cols-1 gap-8">
@@ -28,7 +20,7 @@ export default function ServicesPage() {
               className="border border-border bg-card p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start hover:border-foreground transition-colors"
             >
               <div className="lg:col-span-5 space-y-4">
-                <div className="text-sm font-mono text-accent">0{idx + 1} // SERVICE</div>
+                <div className="text-sm font-mono text-accent">{`0${idx + 1} / SERVICE`}</div>
                 <h2 className="text-xl font-sans font-bold text-foreground">
                   {service.title}
                 </h2>
@@ -37,9 +29,9 @@ export default function ServicesPage() {
                 </p>
               </div>
 
-              <div className="lg:col-span-7 space-y-4 border-t lg:border-t-0 lg:border-l border-border pt-6 lg:pt-0 lg:pl-8">
+              <div className="lg:col-span-7 space-y-4 lg:pl-8">
                 <span className="text-sm font-mono uppercase tracking-wider text-foreground font-semibold block">
-                  INCLUDED DELIVERABLES:
+                  INCLUDED DELIVERABLES
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {service.deliverables.map((item, dIdx) => (
@@ -53,8 +45,6 @@ export default function ServicesPage() {
             </div>
           ))}
         </div>
-
-
       </FadeIn>
     </Section>
   );

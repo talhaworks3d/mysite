@@ -18,7 +18,7 @@ export function Section({
   return (
     <section
       className={cn(
-        "py-16 md:py-24 lg:py-32 relative",
+        "pt-14 pb-16 md:pt-20 md:pb-24 relative",
         bordered && "border-b border-border",
         className
       )}

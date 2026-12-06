@@ -1,382 +1,464 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   useConfigurator,
   PAINT_OPTIONS,
   WHEEL_OPTIONS,
   TRIM_OPTIONS,
   PaintOption,
+  WheelOption,
+  TrimOption,
 } from "./configurator-context";
 import { cn } from "@/lib/utils";
-import {
-  Palette,
-  Disc,
-  Layers,
-  DoorOpen,
-  Check,
-  Sparkles,
-  Info,
-} from "lucide-react";
+import { SlidersHorizontal, DoorOpen, Check } from "lucide-react";
 
 type TabId = "paint" | "wheels" | "trim" | "doors";
 
-export function ConfiguratorControls() {
-  const { state, setPaint, setWheels, setTrim, toggleDoor } = useConfigurator();
-  const [activeTab, setActiveTab] = useState<TabId>("paint");
+interface FloatingTooltipState {
+  title: string;
+  subtitle?: string;
+  x: number;
+}
 
-  const tabs = [
-    { id: "paint" as TabId, label: "PAINT", icon: Palette },
-    { id: "wheels" as TabId, label: "WHEELS", icon: Disc },
-    { id: "trim" as TabId, label: "INTERIOR", icon: Layers },
-    { id: "doors" as TabId, label: "KINEMATICS", icon: DoorOpen },
-  ];
-
-  // Group paints by tier
-  const standardPaints = PAINT_OPTIONS.filter((p) => p.tier === "Standard");
-  const metallicPaints = PAINT_OPTIONS.filter((p) => p.tier === "Metallic");
-  const specialPaints = PAINT_OPTIONS.filter((p) => p.tier === "Special");
+function WheelIcon({ variant }: { variant: WheelOption["id"] }) {
+  if (variant === "weissach") {
+    return (
+      <svg viewBox="0 0 40 40" className="w-7 h-7" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" fill="#18181b" stroke="#52525b" strokeWidth="2" />
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#d4af37" strokeWidth="1.5" />
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 20 20)`}>
+            <path d="M20 20 L17 8 M20 20 L23 8" stroke="#e5c158" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        ))}
+        <circle cx="20" cy="20" r="3.5" fill="#d4af37" />
+        <circle cx="20" cy="20" r="1.4" fill="#18181b" />
+      </svg>
+    );
+  }
 
   return (
-    <div className="w-full bg-card border border-border flex flex-col h-full select-none">
-      {/* Control Tabs Header */}
-      <div className="flex border-b border-border bg-background/50 overflow-x-auto">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+    <svg viewBox="0 0 40 40" className="w-7 h-7" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" fill="#18181b" stroke="#52525b" strokeWidth="2" />
+      <circle cx="20" cy="20" r="13" fill="none" stroke="#d4d4d8" strokeWidth="1.5" />
+      {[0, 72, 144, 216, 288].map((deg) => (
+        <g key={deg} transform={`rotate(${deg} 20 20)`}>
+          <path d="M18.5 20 L18.2 7.5 M21.5 20 L21.8 7.5" stroke="#e4e4e7" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      ))}
+      <circle cx="20" cy="20" r="4" fill="#a1a1aa" />
+      <circle cx="20" cy="20" r="1.5" fill="#18181b" />
+    </svg>
+  );
+}
+
+function TrimSwatch({ variant }: { variant: TrimOption["id"] }) {
+  if (variant === "carbon") {
+    return (
+      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
+        <defs>
+          <pattern id="carbon-weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="3" height="6" fill="#18181b" />
+            <rect x="3" width="3" height="6" fill="#27272a" />
+          </pattern>
+        </defs>
+        <circle cx="20" cy="20" r="20" fill="url(#carbon-weave)" />
+      </svg>
+    );
+  }
+
+  if (variant === "alcantara") {
+    return (
+      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
+        <circle cx="20" cy="20" r="20" fill="#27272a" />
+        <rect x="17" y="0" width="6" height="40" fill="#dc2626" opacity="0.85" />
+        <line x1="15" y1="0" x2="15" y2="40" stroke="#ffffff" strokeOpacity="0.3" strokeDasharray="2 2" strokeWidth="1" />
+        <line x1="25" y1="0" x2="25" y2="40" stroke="#ffffff" strokeOpacity="0.3" strokeDasharray="2 2" strokeWidth="1" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
+      <circle cx="20" cy="20" r="20" fill="#1c1613" />
+      <line x1="0" y1="14" x2="40" y2="14" stroke="#a16207" strokeOpacity="0.55" strokeDasharray="3 2" strokeWidth="1.2" />
+      <line x1="0" y1="26" x2="40" y2="26" stroke="#a16207" strokeOpacity="0.55" strokeDasharray="3 2" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+function TopTooltip({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <span className="pointer-events-none opacity-0 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 transition-opacity duration-150 absolute bottom-full left-0 mb-2 z-50 bg-background/95 border border-border px-2.5 py-1.5 text-left whitespace-nowrap shadow-lg backdrop-blur-md">
+      <span className="block text-xs font-mono font-semibold text-foreground">
+        {title}
+      </span>
+      {subtitle && (
+        <span className="block text-[11px] font-mono text-muted-foreground">
+          {subtitle}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function ConfiguratorControls() {
+  const { state, setPaint, setWheels, setTrim, toggleDoor } = useConfigurator();
+  const [activeTab, setActiveTab] = useState<TabId | null>("paint");
+  const [isOpen, setIsOpen] = useState(true);
+  const [hoveredTip, setHoveredTip] = useState<FloatingTooltipState | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "paint", label: "Exterior Paint" },
+    { id: "wheels", label: "Wheels" },
+    { id: "trim", label: "Interior" },
+    { id: "doors", label: "Doors" },
+  ];
+
+  const showSubmenuTooltip = (
+    el: HTMLElement,
+    title: string,
+    subtitle?: string
+  ) => {
+    const scrollLeft = scrollContainerRef.current?.scrollLeft ?? 0;
+    const x = el.offsetLeft - scrollLeft + el.offsetWidth / 2;
+    setHoveredTip({ title, subtitle, x });
+  };
+
+  const handleToggle = () => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next && activeTab === null) {
+        setActiveTab("paint");
+      }
+      return next;
+    });
+    setHoveredTip(null);
+  };
+
+  const handleTabClick = (tabId: TabId) => {
+    setActiveTab((prev) => (prev === tabId ? null : tabId));
+    setHoveredTip(null);
+  };
+
+  return (
+    <div className="absolute bottom-4 left-4 right-16 z-30 flex items-center gap-2 pointer-events-none select-none">
+      {/* Standalone tweaks toggle button (highest layer so panels emerge from underneath) */}
+      <button
+        type="button"
+        onClick={handleToggle}
+        className={cn(
+          "group/tip relative z-30 shrink-0 pointer-events-auto w-10 h-10 flex items-center justify-center bg-background/95 border border-border backdrop-blur-md shadow-lg transition-colors cursor-pointer",
+          isOpen
+            ? "text-foreground"
+            : "text-muted-foreground hover:text-foreground hover:border-foreground/40"
+        )}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Close Configurator Controls" : "Open Configurator Controls"}
+      >
+        <SlidersHorizontal className={cn("w-4 h-4 transition-colors", isOpen && "text-accent")} />
+        <TopTooltip title={isOpen ? "Close Controls" : "Customize"} />
+      </button>
+
+      {/* Main options bar emerging from under the tweaks button */}
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="main-tabs"
+            initial={{ opacity: 0, x: -48 }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              opacity: 0,
+              x: -48,
+              transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
+            }}
+            className="relative z-20 shrink-0 pointer-events-auto h-10 flex items-center bg-background/95 border border-border backdrop-blur-md shadow-lg"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabClick(tab.id)}
+                  aria-label={tab.label}
+                  className={cn(
+                    "group/tip relative w-10 h-full flex items-center justify-center border-r border-border last:border-r-0 transition-colors cursor-pointer",
+                    isActive
+                      ? "bg-card text-foreground shadow-[inset_0_-2px_0_var(--accent)]"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                  )}
+                >
+                  {tab.id === "paint" && (
+                    <span
+                      className="w-4 h-4 rounded-full border border-white/30 shadow-inner"
+                      style={{ backgroundColor: state.paint.hex }}
+                    />
+                  )}
+                  {tab.id === "wheels" && (
+                    <div className="scale-[0.62]">
+                      <WheelIcon variant={state.wheels.id} />
+                    </div>
+                  )}
+                  {tab.id === "trim" && (
+                    <div className="scale-[0.62]">
+                      <TrimSwatch variant={state.trim.id} />
+                    </div>
+                  )}
+                  {tab.id === "doors" && (
+                    <DoorOpen
+                      className={cn(
+                        "w-4 h-4",
+                        state.doors.L || state.doors.R ? "text-accent" : ""
+                      )}
+                    />
+                  )}
+                  <TopTooltip title={tab.label} />
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Submenu bar emerging from under the main options bar */}
+      <AnimatePresence mode="wait" initial={false}>
+        {isOpen && activeTab && (
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, x: -120 }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              opacity: 0,
+              x: -120,
+              transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
+            }}
+            className="relative z-10 min-w-0 max-w-full pointer-events-auto"
+            onMouseLeave={() => setHoveredTip(null)}
+          >
+            <div
+              ref={scrollContainerRef}
+              onScroll={() => setHoveredTip(null)}
               className={cn(
-                "flex-1 min-w-[120px] py-3 px-3 text-sm font-mono tracking-wider flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 border-r border-border last:border-r-0 transition-colors cursor-pointer",
-                isActive
-                  ? "bg-card text-foreground font-bold border-b-2 border-b-accent"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                "no-scrollbar flex items-center h-10 bg-background/85 border border-border backdrop-blur-md shadow-lg overflow-x-auto",
+                activeTab === "paint" ? "px-[7px]" : "px-1"
               )}
             >
-              <Icon className={cn("w-4 h-4", isActive ? "text-accent" : "")} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+              {activeTab === "paint" && (
+                <div className="flex items-center gap-2">
+                  {PAINT_OPTIONS.map((option) => (
+                    <PaintSwatchDot
+                      key={option.id}
+                      option={option}
+                      isSelected={state.paint.id === option.id}
+                      onSelect={() => setPaint(option)}
+                      onHover={(el) =>
+                        showSubmenuTooltip(
+                          el,
+                          option.name,
+                          option.price === 0
+                            ? option.tier
+                            : `${option.tier} · +$${option.price.toLocaleString()}`
+                        )
+                      }
+                      onLeave={() => setHoveredTip(null)}
+                    />
+                  ))}
+                </div>
+              )}
 
-      {/* Tab Body */}
-      <div className="p-4 md:p-6 overflow-y-auto max-h-[520px] lg:max-h-[680px] space-y-6">
-        {/* Tab 1: Paint Options */}
-        {activeTab === "paint" && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-sans font-bold text-foreground uppercase tracking-wider">
-                  Exterior Color Finish
-                </h3>
-                <span className="text-sm font-mono text-accent">
-                  {state.paint.name}
-                </span>
-              </div>
-              <p className="text-sm font-mono text-muted-foreground ">
-                Select from standard solids, metallic clearcoats, or special paint formulations.
-              </p>
-            </div>
-
-            {/* Standard Tiers */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm font-mono text-muted-foreground uppercase border-b border-border/50 pb-1">
-                <span>Standard Colors</span>
-                <span>Included</span>
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
-                {standardPaints.map((option) => (
-                  <PaintSwatchCard
-                    key={option.id}
-                    option={option}
-                    isSelected={state.paint.id === option.id}
-                    onSelect={() => setPaint(option)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Metallic Tiers */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm font-mono text-muted-foreground uppercase border-b border-border/50 pb-1">
-                <span>Metallic Finishes</span>
-                <span>+ $1,800 – $11,900</span>
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
-                {metallicPaints.map((option) => (
-                  <PaintSwatchCard
-                    key={option.id}
-                    option={option}
-                    isSelected={state.paint.id === option.id}
-                    onSelect={() => setPaint(option)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Special Tiers */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm font-mono text-muted-foreground uppercase border-b border-border/50 pb-1">
-                <span>Special Colors</span>
-                <span>+ $3,200</span>
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
-                {specialPaints.map((option) => (
-                  <PaintSwatchCard
-                    key={option.id}
-                    option={option}
-                    isSelected={state.paint.id === option.id}
-                    onSelect={() => setPaint(option)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: Wheels */}
-        {activeTab === "wheels" && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-xl font-sans font-bold text-foreground uppercase tracking-wider">
-                Wheel Assembly & Rims
-              </h3>
-              <p className="text-sm font-mono text-muted-foreground ">
-                Precision-engineered wheel sets designed for high-speed stability.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              {WHEEL_OPTIONS.map((wheel) => {
-                const isSelected = state.wheels.id === wheel.id;
-                return (
-                  <button
-                    key={wheel.id}
-                    onClick={() => setWheels(wheel.id)}
-                    className={cn(
-                      "w-full text-left p-4 border transition-all cursor-pointer flex flex-col space-y-2 relative group",
-                      isSelected
-                        ? "bg-background border-accent shadow-sm"
-                        : "bg-card border-border hover:border-foreground/30 hover:bg-muted/20"
-                    )}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-xl font-sans font-bold text-foreground uppercase">
-                            {wheel.name}
+              {activeTab === "wheels" && (
+                <div className="flex items-center gap-1.5">
+                  {WHEEL_OPTIONS.map((wheel) => {
+                    const isSelected = state.wheels.id === wheel.id;
+                    const priceLabel =
+                      wheel.price === 0
+                        ? "Standard"
+                        : `+$${wheel.price.toLocaleString()}`;
+                    return (
+                      <button
+                        key={wheel.id}
+                        type="button"
+                        onClick={() => setWheels(wheel.id)}
+                        onMouseEnter={(e) =>
+                          showSubmenuTooltip(e.currentTarget, wheel.name, priceLabel)
+                        }
+                        onFocus={(e) =>
+                          showSubmenuTooltip(e.currentTarget, wheel.name, priceLabel)
+                        }
+                        onMouseLeave={() => setHoveredTip(null)}
+                        aria-label={wheel.name}
+                        className={cn(
+                          "relative w-[30px] h-[30px] flex items-center justify-center border transition-all cursor-pointer shrink-0",
+                          isSelected
+                            ? "bg-card border-accent ring-1 ring-accent"
+                            : "bg-card/60 border-border hover:border-foreground/40"
+                        )}
+                      >
+                        <div className="scale-[0.82]">
+                          <WheelIcon variant={wheel.id} />
+                        </div>
+                        {isSelected && (
+                          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-accent text-accent-foreground flex items-center justify-center">
+                            <Check className="w-2 h-2" />
                           </span>
-                          {wheel.id === "weissach" && (
-                            <span className="px-1.5 py-0.5 bg-amber-400/10 border border-amber-400/30 text-amber-500 text-sm font-mono uppercase flex items-center space-x-1">
-                              <Sparkles className="w-3 h-3" />
-                              <span>Race Spec</span>
-                            </span>
-                          )}
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeTab === "trim" && (
+                <div className="flex items-center gap-1.5">
+                  {TRIM_OPTIONS.map((trim) => {
+                    const isSelected = state.trim.id === trim.id;
+                    const priceLabel =
+                      trim.price === 0
+                        ? "Included"
+                        : `+$${trim.price.toLocaleString()}`;
+                    return (
+                      <button
+                        key={trim.id}
+                        type="button"
+                        onClick={() => setTrim(trim.id)}
+                        onMouseEnter={(e) =>
+                          showSubmenuTooltip(e.currentTarget, trim.name, priceLabel)
+                        }
+                        onFocus={(e) =>
+                          showSubmenuTooltip(e.currentTarget, trim.name, priceLabel)
+                        }
+                        onMouseLeave={() => setHoveredTip(null)}
+                        aria-label={trim.name}
+                        className={cn(
+                          "relative w-[30px] h-[30px] flex items-center justify-center border transition-all cursor-pointer shrink-0",
+                          isSelected
+                            ? "bg-card border-accent ring-1 ring-accent"
+                            : "bg-card/60 border-border hover:border-foreground/40"
+                        )}
+                      >
+                        <div className="scale-[0.78]">
+                          <TrimSwatch variant={trim.id} />
                         </div>
-                        <p className="text-sm font-mono text-muted-foreground leading-relaxed">
-                          {wheel.description}
-                        </p>
-                      </div>
-                      {isSelected ? (
-                        <div className="w-5 h-5 bg-accent text-accent-foreground flex items-center justify-center rounded-full shrink-0">
-                          <Check className="w-3 h-3" />
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 border border-border rounded-full shrink-0 group-hover:border-foreground/40" />
-                      )}
-                    </div>
+                        {isSelected && (
+                          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-accent text-accent-foreground flex items-center justify-center">
+                            <Check className="w-2 h-2" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-                    <div className="pt-2 border-t border-border/50 flex items-center justify-between text-sm font-mono">
-                      <span className="text-muted-foreground">PRICE DELTA:</span>
-                      <span className={isSelected ? "text-accent font-bold" : "text-foreground"}>
-                        {wheel.price === 0 ? "STANDARD" : `+$${wheel.price.toLocaleString()}`}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 3: Interior Trim */}
-        {activeTab === "trim" && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-xl font-sans font-bold text-foreground uppercase tracking-wider">
-                Cockpit Interior Upholstery
-              </h3>
-              <p className="text-sm font-mono text-muted-foreground ">
-                Customize dash surrounds, door pull wraps, and seat trim packages.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              {TRIM_OPTIONS.map((trim) => {
-                const isSelected = state.trim.id === trim.id;
-                return (
-                  <button
-                    key={trim.id}
-                    onClick={() => setTrim(trim.id)}
-                    className={cn(
-                      "w-full text-left p-4 border transition-all cursor-pointer flex flex-col space-y-2 relative group",
-                      isSelected
-                        ? "bg-background border-accent shadow-sm"
-                        : "bg-card border-border hover:border-foreground/30 hover:bg-muted/20"
-                    )}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <span className="text-xl font-sans font-bold text-foreground uppercase block">
-                          {trim.name}
+              {activeTab === "doors" && (
+                <div className="flex items-center gap-1.5">
+                  {(["L", "R"] as const).map((side) => {
+                    const isOpen = state.doors[side];
+                    const label =
+                      side === "L" ? "Left Driver Door" : "Right Passenger Door";
+                    const statusLabel = isOpen ? "Open" : "Closed";
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        onClick={() => toggleDoor(side)}
+                        onMouseEnter={(e) =>
+                          showSubmenuTooltip(e.currentTarget, label, statusLabel)
+                        }
+                        onFocus={(e) =>
+                          showSubmenuTooltip(e.currentTarget, label, statusLabel)
+                        }
+                        onMouseLeave={() => setHoveredTip(null)}
+                        aria-label={label}
+                        className={cn(
+                          "relative w-[30px] h-[30px] flex items-center justify-center gap-0.5 border transition-all cursor-pointer shrink-0",
+                          isOpen
+                            ? "bg-accent text-accent-foreground border-accent"
+                            : "bg-card/60 border-border text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                        )}
+                      >
+                        <DoorOpen className="w-3.5 h-3.5" />
+                        <span className="text-[10px] font-mono font-bold">
+                          {side}
                         </span>
-                        <p className="text-sm font-mono text-muted-foreground leading-relaxed">
-                          {trim.description}
-                        </p>
-                      </div>
-                      {isSelected ? (
-                        <div className="w-5 h-5 bg-accent text-accent-foreground flex items-center justify-center rounded-full shrink-0">
-                          <Check className="w-3 h-3" />
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 border border-border rounded-full shrink-0 group-hover:border-foreground/40" />
-                      )}
-                    </div>
-
-                    <div className="pt-2 border-t border-border/50 flex items-center justify-between text-sm font-mono">
-                      <span className="text-muted-foreground">TIER COST:</span>
-                      <span className={isSelected ? "text-accent font-bold" : "text-foreground"}>
-                        {trim.price === 0 ? "INCLUDED" : `+$${trim.price.toLocaleString()}`}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 4: Kinematics & Doors */}
-        {activeTab === "doors" && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-xl font-sans font-bold text-foreground uppercase tracking-wider">
-                Kinematic Articulation Controls
-              </h3>
-              <p className="text-sm font-mono text-muted-foreground ">
-                Real-time PlayCanvas entity rotation testing door clearances.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-4 border border-border bg-background space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-mono font-bold text-foreground uppercase">
-                    Left Driver Door
-                  </span>
-                  <span
-                    className={cn(
-                      "px-2 py-0.5 text-sm font-mono uppercase border",
-                      state.doors.L
-                        ? "bg-accent/10 border-accent text-accent font-bold"
-                        : "bg-muted border-border text-muted-foreground"
-                    )}
-                  >
-                    {state.doors.L ? "OPEN" : "CLOSED"}
-                  </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <button
-                  onClick={() => toggleDoor("L")}
-                  className="w-full py-2 bg-card border border-border hover:border-foreground/40 text-foreground text-sm font-mono uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  {state.doors.L ? "Close Driver Door" : "Open Driver Door"}
-                </button>
-              </div>
-
-              <div className="p-4 border border-border bg-background space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-mono font-bold text-foreground uppercase">
-                    Right Passenger Door
-                  </span>
-                  <span
-                    className={cn(
-                      "px-2 py-0.5 text-sm font-mono uppercase border",
-                      state.doors.R
-                        ? "bg-accent/10 border-accent text-accent font-bold"
-                        : "bg-muted border-border text-muted-foreground"
-                    )}
-                  >
-                    {state.doors.R ? "OPEN" : "CLOSED"}
-                  </span>
-                </div>
-                <button
-                  onClick={() => toggleDoor("R")}
-                  className="w-full py-2 bg-card border border-border hover:border-foreground/40 text-foreground text-sm font-mono uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  {state.doors.R ? "Close Passenger Door" : "Open Passenger Door"}
-                </button>
-              </div>
+              )}
             </div>
 
-            <div className="p-3 bg-muted/40 border border-border text-sm font-mono text-muted-foreground space-y-1.5 ">
-              <div className="flex items-center space-x-1.5 text-foreground text-sm font-mono font-bold">
-                <Info className="w-3.5 h-3.5 text-accent" />
-                <span>3D Kinematics Tech Note</span>
+            {/* Floating tooltip rendered above submenu outside scroll container */}
+            {hoveredTip && (
+              <div
+                style={{ left: hoveredTip.x }}
+                className="pointer-events-none absolute bottom-full -translate-x-1/2 mb-2 z-50 bg-background/95 border border-border px-2.5 py-1.5 text-center whitespace-nowrap shadow-lg backdrop-blur-md"
+              >
+                <span className="block text-xs font-mono font-semibold text-foreground">
+                  {hoveredTip.title}
+                </span>
+                {hoveredTip.subtitle && (
+                  <span className="block text-[11px] font-mono text-muted-foreground">
+                    {hoveredTip.subtitle}
+                  </span>
+                )}
               </div>
-              <p>
-                Door panel entities (<code className="text-foreground">door_l</code> and <code className="text-foreground">door_r</code>) serve as pivot targets in PlayCanvas, rotating smoothly up to 45° without clipping the outer carbon monocoque sill.
-              </p>
-            </div>
-          </div>
+            )}
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
 
-function PaintSwatchCard({
+function PaintSwatchDot({
   option,
   isSelected,
   onSelect,
+  onHover,
+  onLeave,
 }: {
   option: PaintOption;
   isSelected: boolean;
   onSelect: () => void;
+  onHover: (el: HTMLElement) => void;
+  onLeave: () => void;
 }) {
   return (
     <button
+      type="button"
       onClick={onSelect}
+      onMouseEnter={(e) => onHover(e.currentTarget)}
+      onFocus={(e) => onHover(e.currentTarget)}
+      onMouseLeave={onLeave}
+      aria-label={option.name}
       className={cn(
-        "p-3 border text-left transition-all cursor-pointer flex items-center space-x-3 group relative",
+        "relative w-6 h-6 rounded-full flex items-center justify-center transition-transform cursor-pointer shrink-0",
         isSelected
-          ? "bg-background border-accent shadow-xs"
-          : "bg-card border-border hover:border-foreground/30 hover:bg-muted/20"
+          ? "ring-2 ring-accent ring-offset-2 ring-offset-background scale-105"
+          : "hover:scale-110"
       )}
     >
-      {/* Color swatch */}
-      <div
-        className="w-8 h-8 rounded-full border border-black/20 shrink-0 shadow-inner relative overflow-hidden"
+      <span
+        className="w-full h-full rounded-full border border-white/25 shadow-inner relative overflow-hidden block"
         style={{ backgroundColor: option.hex }}
       >
         {option.finish === "metallic" && (
-          <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
+          <span className="absolute inset-0 bg-gradient-to-tr from-white/25 via-transparent to-white/10 pointer-events-none" />
         )}
-      </div>
-
-      {/* Name only */}
-      <span className="text-sm font-mono font-bold text-foreground block">
-        {option.name}
       </span>
-
-      {/* Checkmark — absolute top-right, never overlaps */}
-      {isSelected && (
-        <div className="absolute top-1.5 right-1.5 w-4 h-4 bg-accent text-accent-foreground flex items-center justify-center rounded-full">
-          <Check className="w-2.5 h-2.5" />
-        </div>
-      )}
     </button>
   );
 }

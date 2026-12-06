@@ -1,24 +1,17 @@
 import React from "react";
 import { Section } from "@/components/section";
 import { FadeIn } from "@/components/fade-in";
-import { Tag } from "@/components/tag";
 import { Button } from "@/components/button";
 import { PRICING_TIERS } from "@/lib/data";
-import { ArrowRight, Check, HelpCircle } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 export default function PricingPage() {
   return (
-    <Section className="py-12 md:py-20">
+    <Section className="pt-14 pb-16 md:pt-20 md:pb-24">
       <FadeIn className="space-y-12">
-        <div className="border-b border-border pb-8 space-y-4">
-          <Tag variant="accent">ESTIMATED TIERS & SCOPE</Tag>
-          <h1 className="text-[4rem] font-sans font-bold text-foreground tracking-tight">
-            Pricing
-          </h1>
-          <p className="text-xl font-mono text-muted-foreground max-w-xl">
-            Transparent packages for renders, render sets, and real-time 3D configurators.
-          </p>
-        </div>
+        <h1 className="text-[4rem] font-sans font-bold tracking-tight text-foreground leading-[1.1]">
+          Pricing
+        </h1>
 
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -48,7 +41,7 @@ export default function PricingPage() {
                 </div>
 
                 <div className="border-t border-b border-border/80 py-4 space-y-1">
-                  <div className="text-7xl font-mono font-bold text-foreground">
+                  <div className="text-2xl xl:text-3xl font-mono font-bold text-foreground">
                     {tier.price}
                   </div>
                   {tier.priceNote && (
