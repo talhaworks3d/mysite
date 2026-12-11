@@ -22,6 +22,43 @@ interface FloatingTooltipState {
   x: number;
 }
 
+function MainWheelIcon({ isWeissach }: { isWeissach: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="6.5" strokeOpacity="0.45" strokeWidth="1.1" />
+      {[0, 72, 144, 216, 288].map((deg) => (
+        <line
+          key={deg}
+          x1="12"
+          y1="12"
+          x2="12"
+          y2="3.5"
+          transform={`rotate(${deg} 12 12)`}
+          strokeLinecap="round"
+        />
+      ))}
+      <circle
+        cx="12"
+        cy="12"
+        r="2.2"
+        fill={isWeissach ? "#eab308" : "currentColor"}
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
+function MainSeatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 4.5a2 2 0 0 1 2-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5l-.8 9.5H18a2 2 0 0 1 2 2v1.5H6.5a1.5 1.5 0 0 1-1.5-1.5V14l1.8-9.5Z" />
+      <path d="M9.5 7.5h2.5" strokeOpacity="0.6" />
+      <path d="M7 19.5h12" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
 function WheelIcon({ variant }: { variant: WheelOption["id"] }) {
   if (variant === "weissach") {
     return (
@@ -57,11 +94,11 @@ function WheelIcon({ variant }: { variant: WheelOption["id"] }) {
 function TrimSwatch({ variant }: { variant: TrimOption["id"] }) {
   if (variant === "carbon") {
     return (
-      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
+      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-foreground/30" aria-hidden="true">
         <defs>
           <pattern id="carbon-weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="3" height="6" fill="#18181b" />
-            <rect x="3" width="3" height="6" fill="#27272a" />
+            <rect x="3" width="3" height="6" fill="#3f3f46" />
           </pattern>
         </defs>
         <circle cx="20" cy="20" r="20" fill="url(#carbon-weave)" />
@@ -71,20 +108,20 @@ function TrimSwatch({ variant }: { variant: TrimOption["id"] }) {
 
   if (variant === "alcantara") {
     return (
-      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
-        <circle cx="20" cy="20" r="20" fill="#27272a" />
-        <rect x="17" y="0" width="6" height="40" fill="#dc2626" opacity="0.85" />
-        <line x1="15" y1="0" x2="15" y2="40" stroke="#ffffff" strokeOpacity="0.3" strokeDasharray="2 2" strokeWidth="1" />
-        <line x1="25" y1="0" x2="25" y2="40" stroke="#ffffff" strokeOpacity="0.3" strokeDasharray="2 2" strokeWidth="1" />
+      <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-foreground/30" aria-hidden="true">
+        <circle cx="20" cy="20" r="20" fill="#2e2e34" />
+        <rect x="17" y="0" width="6" height="40" fill="#ef4444" opacity="0.9" />
+        <line x1="15" y1="0" x2="15" y2="40" stroke="#ffffff" strokeOpacity="0.45" strokeDasharray="2 2" strokeWidth="1" />
+        <line x1="25" y1="0" x2="25" y2="40" stroke="#ffffff" strokeOpacity="0.45" strokeDasharray="2 2" strokeWidth="1" />
       </svg>
     );
   }
 
   return (
-    <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-white/20" aria-hidden="true">
-      <circle cx="20" cy="20" r="20" fill="#1c1613" />
-      <line x1="0" y1="14" x2="40" y2="14" stroke="#a16207" strokeOpacity="0.55" strokeDasharray="3 2" strokeWidth="1.2" />
-      <line x1="0" y1="26" x2="40" y2="26" stroke="#a16207" strokeOpacity="0.55" strokeDasharray="3 2" strokeWidth="1.2" />
+    <svg viewBox="0 0 40 40" className="w-7 h-7 rounded-full border border-foreground/30" aria-hidden="true">
+      <circle cx="20" cy="20" r="20" fill="#2b211b" />
+      <line x1="0" y1="14" x2="40" y2="14" stroke="#d97706" strokeOpacity="0.75" strokeDasharray="3 2" strokeWidth="1.3" />
+      <line x1="0" y1="26" x2="40" y2="26" stroke="#d97706" strokeOpacity="0.75" strokeDasharray="3 2" strokeWidth="1.3" />
     </svg>
   );
 }
@@ -192,30 +229,24 @@ export function ConfiguratorControls() {
                   className={cn(
                     "group/tip relative w-10 h-full flex items-center justify-center border-r border-border last:border-r-0 transition-colors cursor-pointer",
                     isActive
-                      ? "bg-card text-foreground shadow-[inset_0_-2px_0_var(--accent)]"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                      ? "bg-muted text-foreground shadow-[inset_0_-2px_0_var(--accent)]"
+                      : "text-foreground/70 hover:text-foreground hover:bg-muted/50"
                   )}
                 >
                   {tab.id === "paint" && (
                     <span
-                      className="w-4 h-4 rounded-full border border-white/30 shadow-inner"
+                      className="w-[18px] h-[18px] rounded-full border border-foreground/40 ring-1 ring-foreground/20 ring-offset-1 ring-offset-background shadow-inner"
                       style={{ backgroundColor: state.paint.hex }}
                     />
                   )}
                   {tab.id === "wheels" && (
-                    <div className="scale-[0.62]">
-                      <WheelIcon variant={state.wheels.id} />
-                    </div>
+                    <MainWheelIcon isWeissach={state.wheels.id === "weissach"} />
                   )}
-                  {tab.id === "trim" && (
-                    <div className="scale-[0.62]">
-                      <TrimSwatch variant={state.trim.id} />
-                    </div>
-                  )}
+                  {tab.id === "trim" && <MainSeatIcon />}
                   {tab.id === "doors" && (
                     <DoorOpen
                       className={cn(
-                        "w-4 h-4",
+                        "w-[18px] h-[18px]",
                         state.doors.L || state.doors.R ? "text-accent" : ""
                       )}
                     />
@@ -452,7 +483,7 @@ function PaintSwatchDot({
       )}
     >
       <span
-        className="w-full h-full rounded-full border border-white/25 shadow-inner relative overflow-hidden block"
+        className="w-full h-full rounded-full border border-foreground/30 shadow-inner relative overflow-hidden block"
         style={{ backgroundColor: option.hex }}
       >
         {option.finish === "metallic" && (

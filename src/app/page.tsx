@@ -74,20 +74,20 @@ export default function HomePage() {
 
       {/* 3. Media Backdrop — Hero Reel (placeholder for video/animation) */}
       <Section bleed className="py-0 md:py-0 lg:py-0">
-        <div className="relative w-full aspect-video min-h-[480px] overflow-hidden bg-black">
+        <div className="relative w-full aspect-video min-h-[480px] overflow-hidden bg-muted dark:bg-black">
           {/* Media slot — swap src for your video/image when ready */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/80 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/5 dark:to-black/80 z-10" />
           {/* Placeholder backdrop — replace with <video> or <Image> */}
-          <div className="absolute inset-0 bg-[#0a0a0a]" />
+          <div className="absolute inset-0 bg-muted dark:bg-[#0a0a0a]" />
 
           {/* Overlaid text — Nothing style: bottom-left anchored */}
           <div className="absolute bottom-0 left-0 right-0 z-20 p-8 md:p-14">
             <FadeIn>
               <div className="max-w-4xl space-y-3">
-                <h2 className="text-[4rem] font-sans font-bold text-white leading-tight">
+                <h2 className="text-[4rem] font-sans font-bold text-foreground leading-tight">
                   13 Cinema Robots.
                 </h2>
-                <p className="text-xl font-mono text-white/60 ">
+                <p className="text-xl font-mono text-muted-foreground">
                   CAD to render-ready in weeks, not months.
                 </p>
                 <div className="pt-2">
@@ -95,7 +95,7 @@ export default function HomePage() {
                     href="/work/camera-control-cinema-robots"
                     variant="outline"
                     size="md"
-                    className="bg-[#141414] border-white/40 text-white hover:bg-white hover:text-black hover:border-white"
+                    className="dark:bg-[#141414] dark:border-white/40 dark:text-white dark:hover:bg-white dark:hover:text-black dark:hover:border-white"
                   >
                     View
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -110,10 +110,10 @@ export default function HomePage() {
       {/* 4. Media Backdrop — Client Reviews */}
       {clientReviews.length > 0 && (
         <Section bleed className="py-0 md:py-0 lg:py-0">
-          <div className="relative w-full overflow-hidden bg-black">
+          <div className="relative w-full overflow-hidden bg-card dark:bg-black">
             {/* Media slot — place a dark product image/video here */}
-            <div className="absolute inset-0 bg-[#080808]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent z-10" />
+            <div className="absolute inset-0 bg-card dark:bg-[#080808]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/5 dark:from-black/70 via-transparent dark:via-black/30 to-transparent z-10" />
 
             <ClientReviewRotator reviews={clientReviews} />
           </div>
@@ -122,17 +122,17 @@ export default function HomePage() {
 
       {/* 5. Media Backdrop — Simbridge */}
       <Section bleed className="py-0 md:py-0 lg:py-0">
-        <div className="relative w-full aspect-video min-h-[480px] overflow-hidden bg-black">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/80 z-10" />
-          <div className="absolute inset-0 bg-[#060606]" />
+        <div className="relative w-full aspect-video min-h-[480px] overflow-hidden bg-muted dark:bg-black">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/5 dark:to-black/80 z-10" />
+          <div className="absolute inset-0 bg-muted dark:bg-[#060606]" />
 
           <div className="absolute bottom-0 left-0 right-0 z-20 p-8 md:p-14">
             <FadeIn>
               <div className="max-w-4xl space-y-3">
-                <h2 className="text-[4rem] font-sans font-bold text-white leading-tight">
+                <h2 className="text-[4rem] font-sans font-bold text-foreground leading-tight">
                   Real to sim.
                 </h2>
-                <p className="text-xl font-mono text-white/60">
+                <p className="text-xl font-mono text-muted-foreground">
                   Photorealistic articulated appliances for Isaac Sim and MuJoCo.
                 </p>
                 <div className="pt-2">
@@ -140,7 +140,7 @@ export default function HomePage() {
                     href="/work/simbridge-simulation-assets"
                     variant="outline"
                     size="md"
-                    className="bg-[#141414] border-white/40 text-white hover:bg-white hover:text-black hover:border-white"
+                    className="dark:bg-[#141414] dark:border-white/40 dark:text-white dark:hover:bg-white dark:hover:text-black dark:hover:border-white"
                   >
                     View
                     <ArrowRight className="w-4 h-4 ml-2" />

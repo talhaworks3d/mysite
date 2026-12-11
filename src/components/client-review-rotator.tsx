@@ -63,15 +63,15 @@ export function ClientReviewRotator({
                     : "opacity-0 translate-y-2 pointer-events-none"
                 )}
               >
-                <blockquote className="text-xl font-mono font-bold text-white leading-snug">
+                <blockquote className="text-xl font-mono font-bold text-foreground leading-snug">
                   &ldquo;{review.comment}&rdquo;
                 </blockquote>
                 <div className="space-y-1">
-                  <p className="text-sm font-mono text-white/50 uppercase tracking-widest">
+                  <p className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
                     {review.client}
                   </p>
                   {review.dateRange && (
-                    <p className="text-sm font-mono text-white/30">
+                    <p className="text-sm font-mono text-muted-foreground/70">
                       {review.dateRange}
                     </p>
                   )}
@@ -95,7 +95,7 @@ export function ClientReviewRotator({
                     "h-[3px] transition-all duration-500 cursor-pointer",
                     isActive
                       ? "w-8 bg-accent"
-                      : "w-4 bg-white/20 hover:bg-white/40"
+                      : "w-4 bg-foreground/20 hover:bg-foreground/40"
                   )}
                 />
               );
